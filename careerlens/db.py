@@ -40,7 +40,9 @@ def upsert_job(conn: sqlite3.Connection, j: dict) -> str:
     """Insert or refresh one job. Returns 'inserted', 'updated' or 'unchanged'."""
     t = now()
     h = hashlib.sha256(
-        "\x1f".join([j["company"], j["title"], j["description"], j["location"] or ""]).encode()
+        # every parsed field, so a parser fix re-writes old rows instead of being skipped as "unchanged"
+        "\x1f".join(str(j[k]) for k in ("company", "title", "description", "location", "remote",
+                                         "seniority", "apply_url")).encode()
     ).hexdigest()
     row = conn.execute(
         "SELECT id, content_hash FROM jobs WHERE source = ? AND source_id = ?",

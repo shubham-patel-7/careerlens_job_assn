@@ -63,7 +63,10 @@ def parse_post(item: dict, thread_id: str) -> dict | None:
     location = next((p for p in rest if p != title and len(p) < 60 and not NOT_PLACE.search(p)), None)
 
     top = text[:300].lower()
-    remote = 1 if re.search(r"\bremote\b", top) else 0 if re.search(r"on-?site", top) else None
+    h = head.lower()  # header line only: body text says things like "no onsite days" or "not remote"
+    remote = (0 if re.search(r"\b(not|no)\s+remote|on-?site only", h) else
+              1 if re.search(r"\bremote\b", h) else
+              0 if re.search(r"on-?site|in.office", h) else None)
     seniority = ("intern" if re.search(r"\bintern(ship)?s?\b", top) else
                  "junior" if re.search(r"\b(junior|new.?grad|entry.level)\b", top) else
                  "senior" if re.search(r"\b(senior|sr\.|staff|principal)\b", top) else "unknown")

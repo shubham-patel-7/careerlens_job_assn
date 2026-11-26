@@ -11,6 +11,8 @@ from . import db, hn
 
 def refresh(conn, threads: dict[str, list[dict]]) -> Counter:
     """threads: {thread_id: [top-level comment dicts]} -> stats. Pure DB work, no network."""
+    if not threads:  # an empty list would make deactivate_stale hide every job
+        raise RuntimeError("no HN threads found; refusing to deactivate everything")
     run_start = db.now()
     stats = Counter(inserted=0, updated=0, unchanged=0, skipped=0)
     for tid, comments in threads.items():

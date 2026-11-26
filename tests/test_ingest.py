@@ -32,6 +32,27 @@ def test_parse_post():
     assert (s["remote"], s["seniority"]) == (0, "senior")
 
 
+def test_negated_remote_is_not_remote():
+    j = hn.parse_post(comment(5, "Foo | Engineer | Berlin | Not remote, onsite only<p>x"), "t1")
+    assert j["remote"] == 0
+    assert hn.parse_post(comment(6, "Foo | Engineer<p>Remote friendly team"), "t1")["remote"] is None
+
+
+def test_empty_thread_list_refuses_to_deactivate(conn):
+    refresh(conn, {"t1": [JOB]})
+    with pytest.raises(RuntimeError):
+        refresh(conn, {})
+    assert conn.execute("SELECT COUNT(*) FROM jobs WHERE is_active = 1").fetchone()[0] == 1
+
+
+def test_parser_change_rewrites_existing_row(conn, monkeypatch):
+    refresh(conn, {"t1": [JOB]})
+    real = hn.parse_post
+    monkeypatch.setattr(hn, "parse_post", lambda *a: {**real(*a), "remote": 0})  # simulate a parser fix
+    assert refresh(conn, {"t1": [JOB]})["updated"] == 1
+    assert conn.execute("SELECT remote FROM jobs").fetchone()[0] == 0
+
+
 def test_non_job_comments_are_skipped():
     assert hn.parse_post(CHATTER, "t1") is None
     assert hn.parse_post(DELETED, "t1") is None
