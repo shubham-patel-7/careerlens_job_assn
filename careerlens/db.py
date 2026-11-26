@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import re
 import sqlite3
@@ -85,3 +86,53 @@ def deactivate_stale(conn: sqlite3.Connection, source: str, live_threads: list[s
         (source, *live_threads, run_start),
     )
     return cur.rowcount
+
+
+# ---- chat memory: sessions, messages, user_profiles ----
+
+def ensure_session(conn: sqlite3.Connection, session_id: str) -> None:
+    conn.execute("INSERT OR IGNORE INTO sessions(id, created_at) VALUES (?, ?)", (session_id, now()))
+
+
+def add_messages(conn: sqlite3.Connection, session_id: str, pairs: list[tuple[str, str]]) -> None:
+    conn.executemany(
+        "INSERT INTO messages(session_id, role, content, created_at) VALUES (?, ?, ?, ?)",
+        [(session_id, role, content, now()) for role, content in pairs],
+    )
+    conn.commit()
+
+
+def get_history(conn: sqlite3.Connection, session_id: str, limit: int = 20) -> list[dict]:
+    rows = conn.execute(
+        "SELECT role, content FROM messages WHERE session_id = ? ORDER BY id DESC LIMIT ?", (session_id, limit)
+    ).fetchall()
+    return [dict(r) for r in reversed(rows)]
+
+
+def get_profile(conn: sqlite3.Connection, session_id: str) -> dict:
+    r = conn.execute(
+        "SELECT skills, location, remote_pref, experience_level FROM user_profiles WHERE session_id = ?", (session_id,)
+    ).fetchone()
+    if r is None:
+        return {}
+    p = dict(r)
+    p["skills"] = json.loads(p["skills"])
+    return {k: v for k, v in p.items() if v not in (None, [])}
+
+
+def save_profile(conn: sqlite3.Connection, session_id: str, fields: dict) -> dict:
+    """Merge already-validated fields into the profile: provided fields overwrite, the rest are kept."""
+    ensure_session(conn, session_id)
+    p = {"skills": [], "location": None, "remote_pref": None, "experience_level": None}
+    p.update(get_profile(conn, session_id))
+    p.update(fields)
+    conn.execute(
+        """INSERT INTO user_profiles(session_id, skills, location, remote_pref, experience_level, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(session_id) DO UPDATE SET skills = excluded.skills, location = excluded.location,
+             remote_pref = excluded.remote_pref, experience_level = excluded.experience_level,
+             updated_at = excluded.updated_at""",
+        (session_id, json.dumps(p["skills"]), p["location"], p["remote_pref"], p["experience_level"], now()),
+    )
+    conn.commit()
+    return get_profile(conn, session_id)
