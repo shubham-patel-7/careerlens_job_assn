@@ -1,2 +1,4 @@
-httpx
-pytest
+httpx==0.29.0
+numpy==2.5.5
+fastembed==0.9.1
+pytest==9.2.0

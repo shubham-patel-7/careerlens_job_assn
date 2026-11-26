@@ -89,3 +89,11 @@ CREATE TRIGGER IF NOT EXISTS jobs_au AFTER UPDATE OF title, description, locatio
     VALUES (new.id, new.title, (SELECT name FROM companies WHERE id = new.company_id),
             COALESCE(new.location, ''), new.description);
 END;
+
+-- Sentence embeddings. content_hash lets the indexer re-embed only jobs that changed.
+CREATE TABLE IF NOT EXISTS job_embeddings (
+    job_id       INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
+    model        TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    vector       BLOB NOT NULL            -- float32, L2-normalized, so dot product == cosine
+);

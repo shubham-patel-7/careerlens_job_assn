@@ -6,7 +6,7 @@ Everything happens in one transaction; if a download fails nothing is changed.
 import argparse
 from collections import Counter
 
-from . import db, hn
+from . import db, embed, hn
 
 
 def refresh(conn, threads: dict[str, list[dict]]) -> Counter:
@@ -44,7 +44,8 @@ def main():
         threads = {tid: hn.fetch_thread(c, tid) for tid in ids}
     stats = refresh(conn, threads)
     active = conn.execute("SELECT COUNT(*) FROM jobs WHERE is_active = 1").fetchone()[0]
-    print(f"threads={list(threads)} {dict(stats)} active_jobs={active}")
+    embedded = embed.index_embeddings(conn, embed.FastEmbedEmbedder())  # only new/changed jobs
+    print(f"threads={list(threads)} {dict(stats)} active_jobs={active} newly_embedded={embedded}")
 
 
 if __name__ == "__main__":
