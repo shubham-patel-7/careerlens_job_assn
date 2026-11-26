@@ -1,5 +1,5 @@
 {
- "status": "DRAFT: labels proposed by Claude from reading each pooled post; NOT yet reviewed by Shubham",
+ "status": "UNREVIEWED: labelled by Claude from reading each pooled post; not checked by a human",
  "queries": [
   {
    "id": 1,
