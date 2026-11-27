@@ -1,0 +1,8 @@
+# Render Blueprint: New > Blueprint > pick this repo. Free plan = 512 MB RAM, sleeps after 15 min idle, ephemeral disk.
+# To enable AI mode later, add ANTHROPIC_API_KEY in the dashboard (Environment); never put it in this file.
+services:
+  - type: web
+    name: careerlens
+    runtime: docker
+    plan: free
+    healthCheckPath: /health

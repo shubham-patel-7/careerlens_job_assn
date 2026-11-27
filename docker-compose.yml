@@ -1,0 +1,14 @@
+# docker compose up --build   ->  http://localhost:8000
+# Put ANTHROPIC_API_KEY in a .env file (see .env.example) for AI mode; without it the app runs search-only.
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CAREERLENS_MODEL: ${CAREERLENS_MODEL:-claude-opus-5-5}
+      CAREERLENS_DAILY_LLM_CHATS: ${CAREERLENS_DAILY_LLM_CHATS:-200}
+    volumes:
+      - data:/app/data   # keeps the database (and chat history) across restarts
+volumes:
+  data:

@@ -85,7 +85,7 @@ def parse_post(item: dict, thread_id: str) -> dict | None:
 def find_threads(client: httpx.Client, n: int) -> list[str]:
     """Ids of the n most recent 'Ask HN: Who is hiring?' threads (posted by the 'whoishiring' bot)."""
     r = client.get(f"{API}/search_by_date",
-                   params={"tags": "story,author_whoishiring", "hitsPerPage": 20})
+                   params={"tags": "story,author_whoishiring", "hitsPerPage": max(20, n * 4)})  # the bot posts 3 threads a month
     r.raise_for_status()
     hits = [h for h in r.json()["hits"] if "who is hiring" in (h.get("title") or "").lower()]
     return [h["objectID"] for h in hits[:n]]

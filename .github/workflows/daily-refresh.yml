@@ -1,0 +1,14 @@
+name: daily-refresh
+# Render's free instance sleeps when idle and refreshes its data each time it starts (docker-entrypoint.sh).
+# This job wakes it once a day. Set the repository variable LIVE_URL (Settings > Variables), e.g. https://careerlens.onrender.com
+on:
+  schedule: [{cron: "17 5 * * *"}]
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 6 --retry-delay 30 --retry-all-errors --max-time 180 "$LIVE_URL/health"
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}

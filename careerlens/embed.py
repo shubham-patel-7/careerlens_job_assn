@@ -13,7 +13,8 @@ class FastEmbedEmbedder:
 
     def embed(self, texts: list[str]) -> np.ndarray:
         """Returns float32 array (n, 384), each row L2-normalized."""
-        v = np.array(list(self._model.embed(texts)), dtype="float32")
+        # batch_size 8: same speed as fastembed's default 256, but peak RAM ~390 MB instead of ~1.7 GB (measured, 128 jobs)
+        v = np.array(list(self._model.embed(texts, batch_size=8)), dtype="float32")
         return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 
