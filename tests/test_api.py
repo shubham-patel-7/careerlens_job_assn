@@ -64,3 +64,17 @@ def test_daily_llm_budget_falls_back_to_search(path, monkeypatch):
     assert c.post("/chat", json={"message": "python"}).json()["mode"] == "llm"
     second = c.post("/chat", json={"message": "python"}).json()
     assert second["mode"] == "search_only" and "budget" in second["note"]
+
+
+def test_chat_page_and_assets_are_served(path):
+    c = make(path)
+    page = c.get("/")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert "Content-Security-Policy" in page.text and "<script>" not in page.text  # no inline script
+    assert c.get("/static/app.js").status_code == 200 and c.get("/static/style.css").status_code == 200
+
+
+def test_chat_returns_the_saved_profile(path):
+    from test_agent import tool_use
+    c = make(path, FakeClient(tool_use("update_profile", {"fields": {"skills": ["go"]}}), final("Saved.", [])))
+    assert c.post("/chat", json={"message": "I know Go"}).json()["profile"] == {"skills": ["go"]}

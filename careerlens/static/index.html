@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Job text comes from the public web, so nothing inline may run: scripts and styles load from this origin only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CareerLens</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>CareerLens</h1>
+  <span id="mode" class="badge" hidden></span>
+</header>
+<p id="profile" class="profile" hidden></p>
+<main id="log" aria-live="polite" aria-label="Conversation">
+  <div id="empty" class="empty">
+    <p>Ask about jobs from Hacker News "Who is hiring" posts. Try:</p>
+    <button type="button" class="chip">remote backend engineer using Python</button>
+    <button type="button" class="chip">machine learning internship</button>
+    <button type="button" class="chip">software engineer in London UK</button>
+  </div>
+</main>
+<form id="form">
+  <label for="input" class="sr">Message</label>
+  <textarea id="input" rows="2" maxlength="2000" placeholder="Describe the job you want…" required></textarea>
+  <button id="send" type="submit">Send</button>
+</form>
+<footer>Data: public Hacker News job posts, refreshed daily. Results may be out of date; check the original post.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

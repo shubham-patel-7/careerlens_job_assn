@@ -7,15 +7,19 @@ import uuid
 from collections import Counter
 from contextlib import closing
 from datetime import date
+from pathlib import Path as FsPath
 from typing import Literal
 
 import anthropic
 from fastapi import FastAPI, Path, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import agent, db
 from .embed import FastEmbedEmbedder
 
+STATIC = FsPath(__file__).with_name("static")
 SESSION_ID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
 
@@ -37,6 +41,11 @@ def create_app(db_path: str | None = None, embedder=None, client="auto") -> Fast
         db.init_db(conn)
 
     app = FastAPI(title="CareerLens")
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def index():
+        return FileResponse(STATIC / "index.html")
 
     @app.get("/health")
     def health():
@@ -53,6 +62,7 @@ def create_app(db_path: str | None = None, embedder=None, client="auto") -> Fast
             llm = None  # budget spent: still answer, just without the model
         with closing(db.connect(db_path)) as conn:
             result = agent.chat(conn, llm, embedder, session_id, body.message)
+            result["profile"] = db.get_profile(conn, session_id)
         if llm is not None:
             used[today] += 1
         elif client is not None:
