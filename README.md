@@ -4,7 +4,7 @@ A chat assistant for job search over real job posts from Hacker News "Ask HN: Wh
 Ask in plain words ("remote backend role using Python, I'm a junior") and get matching jobs with links to the
 original posts. Every job shown comes from a search result in the database. The model never makes one up.
 
-**Live demo:** not deployed yet (see [Deploy](#deploy)).
+**Live demo:** https://careerlens-1kzm.onrender.com (Render free plan: it sleeps when idle, so the first request after a pause can take about a minute).
 **Modes:** with an `ANTHROPIC_API_KEY` the assistant is Claude with tools. Without one the app runs in a clearly
 labelled **search only** mode (no AI ranking or chat memory of your profile). The page shows which mode is on.
 
